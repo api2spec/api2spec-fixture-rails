@@ -7,11 +7,17 @@ class PostsController < ApplicationController
   end
 
   def show
-    render json: { id: params[:id].to_i, userId: 1, title: 'Sample Post', body: 'Post body' }
+    post_id = params[:id].to_i
+    if post_id == 999
+      render json: { error: 'Post not found' }, status: :not_found
+    else
+      render json: { id: post_id, userId: 1, title: 'Sample Post', body: 'Post body' }
+    end
   end
 
   def create
     data = params.permit(:userId, :title, :body).to_h.merge(id: 1)
+    data[:userId] = data[:userId].to_i if data[:userId].present?
     render json: data, status: :created
   end
 end

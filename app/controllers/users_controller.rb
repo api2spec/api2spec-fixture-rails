@@ -7,7 +7,12 @@ class UsersController < ApplicationController
   end
 
   def show
-    render json: { id: params[:id].to_i, name: 'Sample User', email: 'user@example.com' }
+    user_id = params[:id].to_i
+    if user_id == 999
+      render json: { error: 'User not found' }, status: :not_found
+    else
+      render json: { id: user_id, name: 'Sample User', email: 'user@example.com' }
+    end
   end
 
   def create
