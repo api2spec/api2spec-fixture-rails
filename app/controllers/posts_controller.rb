@@ -16,6 +16,10 @@ class PostsController < ApplicationController
   end
 
   def create
+    unless params[:title].present?
+      return render json: { error: 'Validation failed', details: ['Title is required'] }, status: :unprocessable_entity
+    end
+
     data = params.permit(:userId, :title, :body).to_h.merge(id: 1)
     data[:userId] = data[:userId].to_i if data[:userId].present?
     render json: data, status: :created

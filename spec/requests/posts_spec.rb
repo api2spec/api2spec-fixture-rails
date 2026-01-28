@@ -93,6 +93,27 @@ RSpec.describe "Posts API", type: :request do
       end
     end
 
+    context "with missing required fields" do
+      it "returns 422 unprocessable entity when title is missing" do
+        post "/posts", params: { userId: 1, body: "Some content" }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        json = JSON.parse(response.body)
+        expect(json["error"]).to eq("Validation failed")
+        expect(json["details"]).to include("Title is required")
+      end
+
+      it "returns 422 unprocessable entity when no params provided" do
+        post "/posts", params: {}
+
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        json = JSON.parse(response.body)
+        expect(json["error"]).to eq("Validation failed")
+      end
+    end
+
     context "with invalid JSON" do
       it "returns 400 bad request" do
         post "/posts",

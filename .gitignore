@@ -1,7 +1,39 @@
+# Rails logs and temp files
+/log/*
+!/log/.keep
+/tmp/
+
+# Storage
+/storage/
+
+# Bundle/gems
 .bundle/
-vendor/
-log/
-tmp/
+/vendor/bundle/
+
+# Asset pipeline
+/public/assets/
+/public/packs/
+
+# Node modules
+/node_modules/
+/yarn-error.log
+
+# Credentials and secrets
+/config/master.key
+/config/credentials/*.key
+
+# Debugging
+.byebug_history
+
+# Editor/IDE
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+
+# Environment
+.env
 
 # Claude Code
 .claude/

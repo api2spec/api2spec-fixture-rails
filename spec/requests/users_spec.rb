@@ -79,6 +79,27 @@ RSpec.describe "Users API", type: :request do
       end
     end
 
+    context "with missing required fields" do
+      it "returns 422 unprocessable entity when name is missing" do
+        post "/users", params: { email: "test@example.com" }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        json = JSON.parse(response.body)
+        expect(json["error"]).to eq("Validation failed")
+        expect(json["details"]).to include("Name is required")
+      end
+
+      it "returns 422 unprocessable entity when no params provided" do
+        post "/users", params: {}
+
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        json = JSON.parse(response.body)
+        expect(json["error"]).to eq("Validation failed")
+      end
+    end
+
     context "with invalid JSON" do
       it "returns 400 bad request" do
         post "/users",
@@ -91,34 +112,60 @@ RSpec.describe "Users API", type: :request do
   end
 
   describe "PATCH /users/:id" do
-    it "updates a user and returns 200" do
-      patch "/users/5", params: { name: "Updated Name", email: "updated@example.com" }
+    context "with valid parameters" do
+      it "updates a user and returns 200" do
+        patch "/users/5", params: { name: "Updated Name", email: "updated@example.com" }
 
-      expect(response).to have_http_status(:ok)
+        expect(response).to have_http_status(:ok)
 
-      json = JSON.parse(response.body)
-      expect(json["id"]).to eq(5)
-      expect(json["name"]).to eq("Updated Name")
-      expect(json["email"]).to eq("updated@example.com")
+        json = JSON.parse(response.body)
+        expect(json["id"]).to eq(5)
+        expect(json["name"]).to eq("Updated Name")
+        expect(json["email"]).to eq("updated@example.com")
+      end
+
+      it "updates only the name" do
+        patch "/users/10", params: { name: "New Name" }
+
+        expect(response).to have_http_status(:ok)
+
+        json = JSON.parse(response.body)
+        expect(json["id"]).to eq(10)
+        expect(json["name"]).to eq("New Name")
+      end
     end
 
-    it "updates only the name" do
-      patch "/users/10", params: { name: "New Name" }
+    context "when user does not exist" do
+      it "returns 404 not found" do
+        patch "/users/999", params: { name: "Updated Name" }
 
-      expect(response).to have_http_status(:ok)
+        expect(response).to have_http_status(:not_found)
 
-      json = JSON.parse(response.body)
-      expect(json["id"]).to eq(10)
-      expect(json["name"]).to eq("New Name")
+        json = JSON.parse(response.body)
+        expect(json["error"]).to eq("User not found")
+      end
     end
   end
 
   describe "DELETE /users/:id" do
-    it "deletes a user and returns 204 no content" do
-      delete "/users/1"
+    context "when user exists" do
+      it "deletes a user and returns 204 no content" do
+        delete "/users/1"
 
-      expect(response).to have_http_status(:no_content)
-      expect(response.body).to be_empty
+        expect(response).to have_http_status(:no_content)
+        expect(response.body).to be_empty
+      end
+    end
+
+    context "when user does not exist" do
+      it "returns 404 not found" do
+        delete "/users/999"
+
+        expect(response).to have_http_status(:not_found)
+
+        json = JSON.parse(response.body)
+        expect(json["error"]).to eq("User not found")
+      end
     end
   end
 
